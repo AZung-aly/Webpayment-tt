@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pembayaran DANA</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 20px;
+        }
+
+        .payment-card {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 40px 30px;
+            max-width: 500px;
+            width: 100%;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            text-align: center;
+            border: 1px solid rgba(255,255,255,0.3);
+        }
+
+        h1 {
+            color: #333;
+            margin-bottom: 10px;
+            font-size: 2em;
+        }
+
+        .subtitle {
+            color: #666;
+            margin-bottom: 30px;
+            font-size: 0.95em;
+        }
+
+        .dana-info {
+            background: linear-gradient(145deg, #f0f4ff, #e6ecfe);
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 30px;
+            border: 1px solid #b8c7ff;
+        }
+
+        .dana-label {
+            font-size: 0.9em;
+            color: #2a4b8c;
+            letter-spacing: 1px;
+            margin-bottom: 8px;
+        }
+
+        .dana-number {
+            font-size: 1.8em;
+            font-weight: 700;
+            color: #1e3c72;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .copy-btn {
+            background: #2a4b8c;
+            color: white;
+            border: none;
+            padding: 8px 18px;
+            border-radius: 50px;
+            font-size: 0.8em;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-weight: 600;
+            border: 1px solid #1e3c72;
+        }
+
+        .copy-btn:hover {
+            background: #1e3c72;
+            transform: scale(1.05);
+        }
+
+        .nominal-title {
+            text-align: left;
+            color: #444;
+            margin-bottom: 15px;
+            font-weight: 600;
+            font-size: 1.2em;
+        }
+
+        .nominal-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(100px, 1fr));
+            gap: 12px;
+            margin-bottom: 30px;
+        }
+
+        .nominal-btn {
+            background: white;
+            border: 2px solid #d0d9ff;
+            padding: 15px 5px;
+            border-radius: 12px;
+            font-size: 1.1em;
+            font-weight: 600;
+            color: #2a4b8c;
+            cursor: pointer;
+            transition: all 0.2s;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+        }
+
+        .nominal-btn:hover {
+            background: #2a4b8c;
+            color: white;
+            border-color: #2a4b8c;
+            transform: translateY(-3px);
+            box-shadow: 0 10px 20px rgba(42,75,140,0.3);
+        }
+
+        .nominal-btn.selected {
+            background: #2a4b8c;
+            color: white;
+            border-color: #1e3c72;
+        }
+
+        .payment-instruction {
+            background: #f9fafc;
+            border-radius: 15px;
+            padding: 15px;
+            font-size: 0.9em;
+            color: #555;
+            border: 1px dashed #aaa;
+            line-height: 1.6;
+        }
+
+        .payment-instruction strong {
+            color: #2a4b8c;
+        }
+
+        footer {
+            margin-top: 20px;
+            font-size: 0.8em;
+            color: #888;
+        }
+    </style>
+</head>
+<body>
+    <div class="payment-card">
+        <h1>💸 PEMBAYARAN DANA</h1>
+        <div class="subtitle">Transfer ke nomor DANA di bawah ini</div>
+
+        <!-- Nomor DANA -->
+        <div class="dana-info">
+            <div class="dana-label">Nomor DANA Tujuan</div>
+            <div class="dana-number">
+                0859 2298 5468
+                <button class="copy-btn" onclick="copyNumber()">📋 Salin</button>
+            </div>
+        </div>
+
+        <!-- Pilihan Nominal -->
+        <div class="nominal-title">🔢 Pilih Nominal (Rp)</div>
+        <div class="nominal-grid">
+            <button class="nominal-btn" onclick="selectNominal(this, 1000)">1.000</button>
+            <button class="nominal-btn" onclick="selectNominal(this, 2000)">2.000</button>
+            <button class="nominal-btn" onclick="selectNominal(this, 3000)">3.000</button>
+            <button class="nominal-btn" onclick="selectNominal(this, 10000)">10.000</button>
+            <button class="nominal-btn" onclick="selectNominal(this, 100000)">100.000</button>
+        </div>
+
+        <!-- Petunjuk Pembayaran -->
+        <div class="payment-instruction" id="instruction">
+            <strong>📌 Instruksi:</strong><br>
+            1. Klik nominal yang ingin dibayar.<br>
+            2. Transfer sejumlah nominal ke nomor DANA di atas.<br>
+            3. Konfirmasi pembayaran melalui admin (jika ada).
+        </div>
+
+        <footer>© 2025 - Layanan Pembayaran DANA</footer>
+    </div>
+
+    <script>
+        // Fungsi untuk menyalin nomor DANA ke clipboard
+        function copyNumber() {
+            const number = "085922985468";
+            navigator.clipboard.writeText(number).then(() => {
+                alert("Nomor DANA berhasil disalin!");
+            }).catch(err => {
+                alert("Gagal menyalin, silakan salin manual.");
+            });
+        }
+
+        // Fungsi untuk memilih nominal dan memperbarui instruksi
+        function selectNominal(element, nominal) {
+            // Hapus kelas 'selected' dari semua tombol nominal
+            document.querySelectorAll('.nominal-btn').forEach(btn => {
+                btn.classList.remove('selected');
+            });
+            // Tambahkan kelas 'selected' ke tombol yang diklik
+            element.classList.add('selected');
+
+            // Format nominal ke dalam rupiah
+            const nominalStr = 'Rp ' + nominal.toLocaleString('id-ID');
+
+            // Update instruksi pembayaran
+            const instruction = document.getElementById('instruction');
+            instruction.innerHTML = `<strong>📌 Instruksi Pembayaran:</strong><br>
+            1. Transfer <strong>${nominalStr}</strong> ke nomor DANA <strong>0859 2298 5468</strong>.<br>
+            2. Setelah transfer, simpan bukti transfer.<br>
+            3. Hubungi admin untuk konfirmasi.`;
+        }
+
+        // Opsional: pilih nominal pertama secara default
+        window.onload = function() {
+            // Ambil tombol pertama (1.000) dan panggil selectNominal
+            const firstBtn = document.querySelector('.nominal-btn');
+            if (firstBtn) {
+                selectNominal(firstBtn, 1000);
+            }
+        }
+    </script>
+</body>
+</html>
